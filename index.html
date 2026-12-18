@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f8e7eb">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>TomaOS</title>
+<style>
+*{
+ box-sizing:border-box;
+ -webkit-tap-highlight-color:transparent;
+}
+:root{
+ --ink:#51464b;
+ --muted:#877780;
+ --paper:#fff9f8;
+ --glass:rgba(255,255,255,.60);
+ --glass2:rgba(255,255,255,.85);
+ --accent:#ce829b;
+ --border:rgba(255,255,255,.75);
+ --safe:env(safe-area-inset-bottom,0px);
+ --top:env(safe-area-inset-top,0px);
+}
+html,body{
+ margin:0;
+ width:100%;height:100%;
+ overflow:hidden;
+ background:#f8e7eb;
+ font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ color:var(--ink);
+ -webkit-font-smoothing:antialiased;
+}
+body.dark{
+ --ink:#f9f3f7;
+ --muted:#d5c5d4;
+ --paper:#252335;
+ --glass:rgba(37,32,53,.65);
+ --glass2:rgba(43,39,59,.94);
+ --border:rgba(255,255,255,.13);
+}
+button,input,select,textarea{
+ font:inherit;
+ color:inherit;
+}
+button{
+ border:0;
+ background:none;
+ cursor:pointer;
+ padding:0;
+ touch-action:manipulation;
+ transition:transform .18s,opacity .2s;
+}
+button:active{transform:scale(.94)}
+button:focus-visible{outline:2px solid var(--accent)}
+button:disabled{opacity:.4}
+input,textarea,select{
+ width:100%;
+ padding:14px;
+ border-radius:15px;
+ background:var(--glass);
+ border:1px solid var(--border);
+ outline:none;
+ font-size:16px;
+}
+input[type=color]{
+ height:46px;padding:5px;
+}
+input[type=range]{padding:0;accent-color:var(--accent)}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+h1{font-size:30px;letter-spacing:-1.2px;font-weight:650}
+h2{font-size:23px;letter-spacing:-.7px;font-weight:600}
+h3{font-size:16px;font-weight:600}
+p{font-size:14px;line-height:1.65}
+small,.muted{color:var(--muted);font-size:12px;line-height:1.6}
+.serif{font-family:Georgia,"Times New Roman",serif}
+#world{
+ position:fixed;
+ inset:0;width:100%;height:100%;
+ pointer-events:none;
+}
+#shade{
+ position:fixed;inset:0;pointer-events:none;
+ background:#171326;
+ opacity:0;
+ transition:opacity .5s;
+}
+body.dark #shade{opacity:.26}
+.screen{
+ position:fixed;inset:0;
+ display:flex;flex-direction:column;
+ animation:appear .46s ease;
+}
+@keyframes appear{
+ from{opacity:0;transform:scale(.975)}
+ to{opacity:1;transform:scale(1)}
+}
+@keyframes float{
+ 0%,100%{transform:translateY(0)}
+ 50%{transform:translateY(-7px)}
+}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes reveal{
+ from{opacity:0;transform:translateY(15px)}
+ to{opacity:1;transform:translateY(0)}
+}
+@keyframes openLetter{
+ from{opacity:0;transform:translateY(60px) rotate(-4deg)}
+ to{opacity:1;transform:translateY(0) rotate(0)}
+}
+.glass{
+ background:var(--glass);
+ border:1px solid var(--border);
+ box-shadow:0 8px 26px #7347530c;
+ -webkit-backdrop-filter:blur(22px);
+ backdrop-filter:blur(22px);
+ border-radius:25px;
+}
+#intro{
+ z-index:20;
+ background:linear-gradient(150deg,#fffdf9,#f9edf0,#f8e2e9);
+ color:#59434d;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+ padding:28px;
+}
+#introText{
+ font-family:Georgia,serif;
+ font-size:30px;
+ line-height:1.4;
+ max-width:340px;
+ animation:reveal .9s ease;
+}
+#introLogo{
+ width:110px;height:110px;
+ animation:float 5s ease-in-out infinite;
+ margin-bottom:16px;
+}
+#intro .logoTitle{
+ font-size:33px;
+ letter-spacing:-1.5px;
+ margin-bottom:25px;
+}
+.loading{
+ width:145px;height:3px;
+ border-radius:10px;
+ background:#e6d8dd;
+ overflow:hidden;
+ margin:auto;
+}
+.loading i{
+ display:block;height:100%;
+ background:#ce91a5;
+ animation:load 2s ease forwards;
+}
+@keyframes load{from{width:0}to{width:100%}}
+#intro footer{
+ position:absolute;
+ bottom:calc(35px + var(--safe));
+ font-size:11px;
+ letter-spacing:3px;
+ color:#a18a92;
+}
+#lock{
+ align-items:center;
+ text-align:center;
+ padding:calc(85px + var(--top)) 22px calc(20px + var(--safe));
+ color:#fff;
+ text-shadow:0 2px 18px #43304830;
+ touch-action:none;
+ background:linear-gradient(#311d301c,transparent 60%,#311d3020);
+}
+#lockDate{font-size:18px;font-weight:500}
+#lockTime{
+ font-size:clamp(76px,23vw,110px);
+ font-weight:550;
+ line-height:1.08;
+ letter-spacing:-5px;
+ font-variant-numeric:tabular-nums;
+}
+#lockTop{
+ padding:18px 24px;
+ border-radius:35px;
+ background:#49365018;
+ -webkit-backdrop-filter:blur(4px);
+ backdrop-filter:blur(4px);
+}
+#unlock{
+ margin-top:auto;
+ color:white;
+ font-size:13px;
+ padding:18px 40px;
+ text-shadow:0 1px 8px #47354a;
+ animation:float 3s infinite ease-in-out;
+}
+#unlock b{
+ display:block;
+ font-size:25px;
+ line-height:1;
+ margin-bottom:10px;
+}
+.homebar{
+ width:117px;height:5px;
+ border-radius:10px;
+ background:currentColor;
+ opacity:.85;margin:0 auto;
+}
+#home{
+ padding:calc(15px + var(--top)) 21px calc(12px + var(--safe));
+ overflow-y:auto;
+}
+.homewrap{
+ max-width:490px;width:100%;margin:0 auto;
+ display:flex;flex-direction:column;flex:1;
+}
+.status{
+ display:flex;align-items:center;justify-content:space-between;
+ padding:0 7px;
+ font-size:13px;font-weight:600;
+ margin-bottom:22px;
+}
+.status span{
+ padding:7px 12px;
+ background:var(--glass);
+ border-radius:18px;
+ -webkit-backdrop-filter:blur(20px);
+ backdrop-filter:blur(20px);
+}
+.widget{
+ padding:24px;
+ min-height:142px;
+ position:relative;
+ overflow:hidden;
+ display:flex;flex-direction:column;justify-content:center;
+ margin-bottom:27px;
+}
+.widget .serif{
+ font-size:31px;
+ letter-spacing:-1px;
+ margin:5px 0 10px;
+ position:relative;
+ z-index:1;
+}
+.widget small{font-size:12px;position:relative;z-index:1}
+.widget .mark{
+ position:absolute;right:-10px;bottom:-25px;
+ width:155px;height:155px;
+ transform:rotate(18deg);
+ opacity:.8;
+}
+.overline{
+ font-size:10px;
+ text-transform:uppercase;
+ letter-spacing:2.5px;
+ opacity:.7;
+ font-weight:600;
+}
+.apps{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:23px 12px;
+}
+.appicon{
+ display:flex;
+ flex-direction:column;align-items:center;
+ min-width:0;
+}
+.appicon .pic{
+ width:clamp(60px,17.6vw,78px);
+ height:clamp(60px,17.6vw,78px);
+ display:flex;align-items:center;justify-content:center;
+ border-radius:24%;
+ border:1px solid #ffffffb0;
+ box-shadow:0 9px 20px #59324913,inset 0 1px 3px #ffffff94;
+ overflow:hidden;
+ position:relative;
+}
+.pic svg{width:86%;height:86%}
+.appicon .label{
+ font-size:12px;
+ margin-top:8px;
+ font-weight:500;
+ background:var(--glass);
+ border-radius:12px;
+ padding:3px 8px;
+ white-space:nowrap;
+}
+.dock{
+ margin-top:auto;
+ padding:12px 15px;
+ display:flex;
+ justify-content:space-around;
+ align-items:center;
+}
+.dockspace{height:24px;min-height:20px}
+.dock button{
+ width:55px;height:46px;
+ display:grid;place-items:center;
+}
+.dock svg{width:32px;height:32px}
+#app{
+ z-index:5;
+ background:var(--paper);
+}
+#app.scenic{
+ background:none;
+ pointer-events:none;
+}
+#app.scenic .apphead,
+#app.scenic .controls,
+#app.scenic #work,
+#app.scenic .footbar{
+ pointer-events:auto;
+}
+.apphead{
+ margin:calc(10px + var(--top)) 14px 8px;
+ padding:9px;
+ display:flex;align-items:center;gap:10px;
+ min-height:57px;
+ z-index:2;
+}
+.apphead h2{font-size:18px;flex:1;text-align:center}
+.back,.round{
+ width:39px;height:39px;
+ display:grid;place-items:center;
+ border-radius:50%;
+ background:var(--glass2);
+ font-size:25px;
+ flex-shrink:0;
+}
+.money{
+ padding:9px 12px;
+ font-size:13px;
+ border-radius:22px;
+ background:var(--glass2);
+ white-space:nowrap;
+}
+#work{
+ flex:1;
+ min-height:0;
+ position:relative;
+ overflow:auto;
+ overscroll-behavior:contain;
+}
+#app.scenic #work{
+ touch-action:none;
+ overflow:hidden;
+}
+.content{
+ max-width:520px;
+ margin:0 auto;
+ padding:15px 20px 30px;
+}
+.section{
+ margin:22px 0 12px;
+ display:flex;align-items:center;justify-content:space-between;
+}
+.panel{
+ background:var(--glass);
+ border:1px solid var(--border);
+ border-radius:22px;
+ padding:17px;
+ margin-bottom:12px;
+}
+.controls{
+ margin:8px 13px;
+ padding:14px;
+ z-index:2;
+ max-height:42vh;
+ overflow:auto;
+}
+.row{
+ display:flex;
+ align-items:center;
+ gap:9px;
+}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.flex{flex:1;min-width:0}
+.chip{
+ border-radius:15px;
+ padding:11px 15px;
+ background:var(--glass2);
+ font-size:13px;
+ white-space:nowrap;
+ border:1px solid transparent;
+}
+.chip.selected{
+ border-color:var(--accent);
+ color:var(--accent);
+}
+.primary{
+ padding:15px 20px;
+ border-radius:17px;
+ color:white;
+ background:var(--accent);
+ font-size:14px;
+ font-weight:600;
+ width:100%;
+}
+.chips{
+ display:flex;
+ overflow-x:auto;
+ gap:7px;
+ margin:5px 0 10px;
+ scrollbar-width:none;
+}
+.chips::-webkit-scrollbar{display:none}
+.footbar{
+ display:grid;place-items:center;
+ padding:6px 0 calc(10px + var(--safe));
+ min-height:25px;
+}
+.footbar button{
+ width:120px;
+ height:22px;
+ position:relative;
+}
+.footbar button:after{
+ content:"";
+ position:absolute;top:8px;left:5px;right:5px;
+ height:5px;border-radius:5px;
+ background:var(--ink);
+ opacity:.65;
+}
+.grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:12px;
+}
+.item{
+ border-radius:21px;
+ background:var(--glass);
+ padding:14px;
+ border:1px solid var(--border);
+ text-align:left;
+ display:block;
+ width:100%;
+}
+.item strong{
+ font-size:14px;
+ display:block;
+ margin:8px 0 4px;
+}
+.item svg{max-width:100%}
+.preview{
+ height:155px;
+ border-radius:17px;
+ overflow:hidden;
+ position:relative;
+ display:grid;place-items:center;
+}
+.preview canvas{
+ width:100%;height:100%;
+ display:block;
+}
+.listrow{
+ display:flex;
+ width:100%;
+ align-items:center;
+ gap:13px;
+ text-align:left;
+ padding:16px 14px;
+ background:var(--glass);
+ border-radius:17px;
+ margin-bottom:8px;
+ font-size:14px;
+}
+.listrow .end{margin-left:auto;color:var(--muted)}
+.smallIcon{
+ width:44px;height:44px;
+ flex-shrink:0;
+}
+.badge{
+ padding:5px 9px;
+ font-size:11px;
+ border-radius:12px;
+ background:var(--glass);
+ color:var(--accent);
+}
+#overlay{
+ position:fixed;inset:0;z-index:50;
+ display:flex;align-items:flex-end;
+ justify-content:center;
+ background:#27182b40;
+ -webkit-backdrop-filter:blur(9px);
+ backdrop-filter:blur(9px);
+}
+#sheet{
+ width:100%;max-width:540px;
+ max-height:90vh;
+ max-height:90dvh;
+ overflow:auto;
+ background:var(--paper);
+ padding:22px 20px calc(23px + var(--safe));
+ border-radius:30px 30px 0 0;
+ animation:reveal .32s ease;
+}
+#sheet h2{font-size:21px}
+#sheetBody{margin-top:15px}
+#toast{
+ position:fixed;
+ top:calc(22px + var(--top));
+ left:50%;
+ transform:translateX(-50%);
+ max-width:90%;
+ width:max-content;
+ z-index:100;
+ padding:14px 20px;
+ background:var(--glass2);
+ border:1px solid var(--border);
+ border-radius:22px;
+ box-shadow:0 10px 40px #34223e19;
+ -webkit-backdrop-filter:blur(20px);
+ backdrop-filter:blur(20px);
+ font-size:14px;
+ text-align:center;
+ pointer-events:none;
+}
+.envelope{
+ width:100%;
+ aspect-ratio:1.64;
+ margin:6px auto 10px;
+ position:relative;
+ border-radius:9px;
+ background:var(--env,#eed4db);
+ overflow:hidden;
+ box-shadow:0 5px 16px #65384d12;
+}
+.envelope:before{
+ content:"";position:absolute;inset:0;
+ background:#ffffff55;
+ clip-path:polygon(0 0,100% 0,50% 70%);
+}
+.envelope:after{
+ content:"";position:absolute;inset:0;
+ background:#ffffff2e;
+ clip-path:polygon(0 100%,0 30%,50% 76%,100% 30%,100% 100%);
+}
+.seal{
+ position:absolute;left:50%;top:59%;
+ transform:translate(-50%,-50%);
+ width:30px;height:30px;border-radius:50%;
+ background:#ba8196;color:#fff5f3;
+ display:grid;place-items:center;
+ font-size:20px;
+ box-shadow:0 3px 7px #69445222;
+ z-index:1;
+}
+.letter{
+ padding:24px 19px;
+ border-radius:12px;
+ color:#59484a;
+ background:
+ repeating-linear-gradient(transparent 0,transparent 31px,#b6979c20 32px),
+ #fffbf1;
+ font-family:Georgia,"Times New Roman",serif;
+ font-size:18px;
+ line-height:32px;
+ white-space:pre-line;
+ animation:openLetter .6s ease;
+ box-shadow:0 7px 23px #855a6717;
+}
+.letter .flourish{
+ font-size:30px;color:#c295a0;
+ text-align:center;
+ margin:12px;
+}
+.record{
+ margin:30px auto;
+ width:min(65vw,260px);
+ aspect-ratio:1;
+ border-radius:50%;
+ background:repeating-radial-gradient(#292331 0 2px,#3b3344 3px 4px);
+ box-shadow:0 24px 40px #47304735;
+ display:grid;
+ place-items:center;
+ animation:spin 8s linear infinite;
+ animation-play-state:paused;
+}
+.record.playing{animation-play-state:running}
+.record:after{
+ content:"✿";font-size:44px;
+ color:#fffbf7;
+ width:39%;aspect-ratio:1;
+ display:grid;place-items:center;
+ background:linear-gradient(135deg,#f1c6cd,#c68eaa);
+ border-radius:50%;
+}
+.swatch{
+ width:36px;height:36px;
+ border:3px solid var(--border);
+ border-radius:50%;
+}
+.swatch.active{outline:2px solid var(--accent)}
+.galleryimg{
+ width:100%;
+ border-radius:15px;
+ display:block;
+ aspect-ratio:9/15;
+ object-fit:cover;
+}
+.center{text-align:center}
+.tools{margin-top:10px}
+.tools button{flex:1}
+.hint{
+ position:absolute;top:17px;
+ left:50%;transform:translateX(-50%);
+ background:var(--glass2);
+ padding:9px 15px;
+ border-radius:20px;
+ font-size:12px;
+ max-width:90%;
+ text-align:center;
+ pointer-events:none;
+ width:max-content;
+}
+@media(max-height:700px){
+ .widget{min-height:100px;padding:16px;margin-bottom:18px}
+ .widget .serif{font-size:26px}
+ .apps{gap:16px 8px}
+ .appicon .pic{width:56px;height:56px}
+ .status{margin-bottom:14px}
+}
+@media(min-width:700px){
+ .homewrap{padding:20px 0}
+ .widget{min-height:180px}
+ .controls{
+ width:min(500px,95%);
+ margin:10px auto;
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ *{animation-duration:.01ms!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<canvas id="world"></canvas>
+<div id="shade"></div>
+
+<section id="intro" class="screen">
+ <div id="introText">привет, том)</div>
+ <div id="introLoading" hidden>
+  <div id="introLogo"></div>
+  <div class="logoTitle">TomaOS</div>
+  <div class="loading"><i></i></div>
+ </div>
+ <footer>BY VLAD</footer>
+</section>
+
+<section id="lock" class="screen" hidden>
+ <div id="lockTop">
+  <div id="lockDate"></div>
+  <div id="lockTime"></div>
+ </div>
+ <button id="unlock" onclick="unlock()">
+  <b>⌃</b>Смахните вверх
+ </button>
+ <div class="homebar"></div>
+</section>
+
+<section id="home" class="screen" hidden>
+ <div class="homewrap">
+  <div class="status">
+   <span id="homeTime"></span>
+   <span id="homeMoney"></span>
+  </div>
+  <div class="widget glass">
+   <div class="overline">TomaOS</div>
+   <div class="serif" id="hello">Привет, Тома</div>
+   <small id="homeDate"></small>
+   <div class="mark" id="widgetFlower"></div>
+  </div>
+  <div class="apps" id="appGrid"></div>
+  <div class="dockspace"></div>
+  <div class="dock glass">
+   <button onclick="openApp('letters')" aria-label="Письма" id="dockMail"></button>
+   <button onclick="openApp('achievements')" aria-label="Достижения" id="dockAward"></button>
+   <button onclick="openApp('settings')" aria-label="Настройки" id="dockSettings"></button>
+   <button onclick="lockDevice()" aria-label="Заблокировать" id="dockLock"></button>
+  </div>
+ </div>
+</section>
+
+<section id="app" class="screen" hidden>
+ <div class="apphead glass">
+  <button class="back" onclick="goHome()" aria-label="Назад">‹</button>
+  <h2 id="appTitle"></h2>
+  <button class="money" id="money" onclick="openApp('shop')"></button>
+ </div>
+ <div id="work"></div>
+ <div class="controls glass" id="controls" hidden></div>
+ <div class="footbar">
+  <button onclick="goHome()" aria-label="На главный экран"></button>
+ </div>
+</section>
+
+<div id="overlay" hidden onclick="if(event.target===this)closeSheet()">
+ <div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="row between">
+   <h2 id="sheetTitle"></h2>
+   <button class="round" onclick="closeSheet()" aria-label="Закрыть">×</button>
+  </div>
+  <div id="sheetBody"></div>
+ </div>
+</div>
+<div id="toast" hidden></div>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const rand=(a,b)=>a+Math.random()*(b-a);
+const choose=a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const TAU=Math.PI*2;
+const escapeHTML=s=>String(s).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+
+const themes=[
+ ["Strawberry Milk","#fff9f8","#ce829b"],
+ ["Matcha","#f4f7ed","#829c76"],
+ ["Blueberry","#f1f5fc","#819aca"],
+ ["Vanilla","#fbf6ed","#b99a69"],
+ ["Peach","#fff4ea","#d99477"],
+ ["Midnight","#262338","#a399d1"],
+ ["Cherry","#fff0f2","#aa526a"],
+ ["Lavender","#f6f1fb","#a08ac5"]
+];
+
+const defaultState={
+ intro:false,wall:0,lockWall:0,theme:0,
+ pearls:80,dark:"light",motion:true,
+ flowers:[],plants:0,
+ fish:[
+  {id:1,name:"Влад",type:0},
+  {id:2,name:"Луна",type:1},
+  {id:3,name:"Мия",type:3}
+ ],
+ ownedFish:[0,1,3],
+ ownedFlowers:[0,1,2,3,4],
+ decorations:[],
+ read:[],awards:[],visits:0,
+ feedCount:0,created:0,soldVlad:false,
+ lastDay:"",gardenWeather:"sun",
+ gardenNight:false,gardenButterflies:true,
+ aquariumColor:0,volume:.28,notes:[],
+ daily:{},unlockedRare:[]
+};
+let state;
+try{
+ state={...defaultState,...JSON.parse(localStorage.getItem("TomaOS_v1")||"{}")};
+}catch(e){state={...defaultState}}
+function save(){
+ try{
+  localStorage.setItem("TomaOS_v1",JSON.stringify(state));
+ }catch(e){
+  toast("Не удалось сохранить данные браузера");
+ }
+}
+let toastTimer;
+function toast(text){
+ $("toast").textContent=text;
+ $("toast").hidden=false;
+ clearTimeout(toastTimer);
+ toastTimer=setTimeout(()=>$("toast").hidden=true,2600);
+}
+function sheet(title,html){
+ $("sheetTitle").textContent=title;
+ $("sheetBody").innerHTML=html;
+ $("overlay").hidden=false;
+ $("sheet").scrollTop=0;
+}
+function closeSheet(){
+ $("overlay").hidden=true;
+}
+function localDay(){
+ let d=new Date();
+ return [d.getFullYear(),d.getMonth(),d.getDate()].join("-");
+}
+function reward(key,value,limit=1){
+ if(state.lastDay!==localDay()){
+  state.lastDay=localDay();
+  state.daily={};
+ }
+ let count=state.daily[key]||0;
+ if(count>=limit)return;
+ state.daily[key]=count+1;
+ state.pearls+=value;
+ save();updateMoney();
+}
+function updateMoney(){
+ $("money").textContent="◉ "+state.pearls;
+ $("homeMoney").textContent="◉ "+state.pearls;
+}
+function applyTheme(){
+ const t=themes[state.theme]||themes[0];
+ document.documentElement.style.setProperty("--accent",t[2]);
+ const dark=state.dark==="dark"||
+ (state.dark==="auto"&&matchMedia("(prefers-color-scheme:dark)").matches)||
+ state.theme===5;
+ document.body.classList.toggle("dark",dark);
+ document.documentElement.style.setProperty("--paper",dark?"#252335":t[1]);
+ document.querySelector('meta[name="theme-color"]').content=dark?"#252335":t[1];
+}
+applyTheme();
+
+const svg=content=>`<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
+function flowerSVG(color="#e6a7bb",middle="#f4d397"){
+ let v="";
+ for(let j=0;j<2;j++){
+  for(let i=0;i<8;i++){
+   let angle=i*45+j*22.5;
+   v+=`<ellipse cx="50" cy="${j?33:26}" rx="${j?12:13}" ry="${j?21:23}"
+   fill="${j?"#fff0ed":color}" opacity="${j?.9:.85}" transform="rotate(${angle} 50 50)"/>`;
+  }
+ }
+ return svg(v+`<circle cx="50" cy="50" r="12" fill="${middle}"/>
+ <circle cx="45" cy="46" r="3" fill="#fff5d5"/>`);
+}
+function icon(id){
+ let paths={
+ garden:`
+ <path d="M50 85Q44 65 50 43" stroke="#78a284" stroke-width="5" fill="none"/>
+ <path d="M51 75Q20 74 19 51Q46 52 51 75M50 65Q82 62 81 42Q58 44 50 65" fill="#90b89c"/>
+ <path d="M25 22Q46 28 50 45Q55 24 75 22Q78 57 50 59Q22 57 25 22" fill="#e991aa"/>
+ <path d="M35 42Q34 18 50 10Q68 21 65 42L50 53Z" fill="#f8bdca"/>
+ <path d="M27 27Q48 36 52 56Q29 55 27 27" fill="#ffd1d8"/>`,
+ aquarium:`
+ <path d="M18 24Q50 15 82 24Q97 57 76 79Q50 95 24 79Q3 55 18 24" fill="#ffffff99" stroke="#fff" stroke-width="3"/>
+ <path d="M13 40Q40 32 63 40Q78 45 87 39Q91 73 68 82Q34 94 17 69Q9 55 13 40" fill="#86c4d9"/>
+ <path d="M30 58Q41 35 69 55Q51 81 30 58M33 57L20 46L20 68Z" fill="#f4ae8d"/>
+ <circle cx="59" cy="54" r="3" fill="#55494e"/>
+ <circle cx="65" cy="35" r="5" fill="#fff9"/>
+ <circle cx="72" cy="22" r="3" fill="#fff9"/>`,
+ walls:`
+ <path d="M48 52Q11 7 10 30Q4 66 43 63Q16 90 39 89Q53 79 49 57"
+ fill="#8e9ac8"/>
+ <path d="M52 52Q89 7 90 30Q96 66 57 63Q84 90 61 89Q47 79 51 57" fill="#b0a3d8"/>
+ <path d="M45 51Q18 25 20 43Q25 59 45 58M55 51Q82 25 80 43Q75 59 55 58" fill="#e4dff8"/>
+ <ellipse cx="50" cy="58" rx="3" ry="19" fill="#77658b"/>
+ <path d="M49 44Q44 31 39 30M51 44Q56 31 61 30" fill="none" stroke="#77658b" stroke-width="2"/>`,
+ studio:`
+ <path d="M50 10Q91 10 90 47Q90 75 68 66Q51 58 53 78Q50 98 25 82Q4 70 11 38Q18 10 50 10" fill="#fff9ed"/>
+ <circle cx="30" cy="36" r="10" fill="#dba2ad"/>
+ <circle cx="53" cy="25" r="9" fill="#a8bd9e"/>
+ <circle cx="74" cy="39" r="9" fill="#9cb5d0"/>
+ <circle cx="31" cy="63" r="9" fill="#ebcc88"/>
+ <ellipse cx="58" cy="49" rx="7" ry="9" fill="#e4bda4"/>`,
+ gallery:`
+ <rect x="15" y="12" width="70" height="78" rx="6" fill="#fff" transform="rotate(-8 50 50)"/>
+ <rect x="23" y="20" width="54" height="53" rx="3" fill="#accbe0"/>
+ <circle cx="61" cy="36" r="9" fill="#fff0be"/>
+ <path d="M23 63L38 42L52 58L64 47L77 66V73H23Z" fill="#94b498"/>
+ <path d="M23 66Q45 55 77 66V73H23Z" fill="#c5d7a9"/>`,
+ music:`
+ <circle cx="50" cy="50" r="39" fill="#514458"/>
+ <circle cx="50" cy="50" r="31" fill="none" stroke="#706075" stroke-width="2"/>
+ <circle cx="50" cy="50" r="25" fill="none" stroke="#706075" stroke-width="2"/>
+ <circle cx="50" cy="50" r="16" fill="#edb3c4"/>
+ <circle cx="50" cy="50" r="4" fill="#fff8f5"/>
+ <path d="M73 15L83 20L67 58" fill="none" stroke="#fff8f2" stroke-width="5" stroke-linecap="round"/>`,
+ letters:`
+ <rect x="10" y="24" width="80" height="55" rx="7" fill="#fff8ed"/>
+ <path d="M12 27L50 58L88 27" fill="#f7e6dc" stroke="#d8b4ac" stroke-width="2"/>
+ <path d="M12 76L39 50M88 76L61 50" stroke="#e1c6be" stroke-width="2"/>
+ <circle cx="50" cy="55" r="12" fill="#c9859b"/>
+ <path d="M50 46V64M41 55H59M44 49L56 61M56 49L44 61" stroke="#ffede4" stroke-width="2"/>`,
+ shop:`
+ <rect x="16" y="38" width="68" height="48" rx="7" fill="#fff0df"/>
+ <rect x="12" y="30" width="76" height="15" rx="4" fill="#edc3b9"/>
+ <path d="M50 31V86" stroke="#d7919a" stroke-width="11"/>
+ <path d="M49 31Q15 34 27 15Q40 7 49 31M51 31Q85 34 73 15Q60 7 51 31"
+ stroke="#d7919a" stroke-width="7" fill="none"/>`,
+ achievements:`
+ <path d="M32 49L22 87L40 79L50 93L59 54M66 49L78 87L61 79L50 93L41 54" fill="#d89aae"/>
+ <circle cx="50" cy="40" r="32" fill="#e7c178"/>
+ <circle cx="50" cy="40" r="24" fill="#ffebba"/>
+ <path d="M50 18L56 32L72 33L60 44L64 60L50 52L36 60L40 44L28 33L44 32Z" fill="#d6a858"/>`,
+ settings:`
+ <g stroke="#8f869c" stroke-width="6" stroke-linecap="round">
+ <path d="M19 28H81M19 50H81M19 72H81"/>
+ </g>
+ <g fill="#fff" stroke="#a199ae" stroke-width="4">
+ <circle cx="37" cy="28" r="10"/>
+ <circle cx="65" cy="50" r="10"/>
+ <circle cx="46" cy="72" r="10"/>
+ </g>`,
+ lock:`
+ <rect x="22" y="40" width="56" height="45" rx="12" fill="#ad8e9c"/>
+ <path d="M32 42V29A18 18 0 0 1 68 29V42" fill="none" stroke="#ad8e9c" stroke-width="8"/>
+ <circle cx="50" cy="60" r="5" fill="#fff"/>
+ <path d="M50 62V71" stroke="#fff" stroke-width="4"/>`
+ };
+ return svg(paths[id]||"");
+}
+const apps=[
+ ["garden","Сад","#e2eedb","#f5e6e5"],
+ ["aquarium","Аквариум","#d6eff5","#add5e7"],
+ ["walls","Обои","#e5e0fb","#c9d8f8"],
+ ["studio","Студия","#f9e0cb","#f8d6cd"],
+ ["gallery","Галерея","#e4edf5","#d2e1ec"],
+ ["music","Музыка","#f1d6e7","#ead9f4"],
+ ["letters","Письма","#f4ded9","#edbecd"],
+ ["shop","Магазин","#f9e7d2","#efc9cf"],
+ ["settings","Настройки","#e5e7ed","#d6d5e2"]
+];
+function buildHome(){
+ $("appGrid").innerHTML=apps.map(([id,title,a,b])=>`
+ <button class="appicon" onclick="openApp('${id}')">
+  <span class="pic" style="background:linear-gradient(145deg,${a},${b})">${icon(id)}</span>
+  <span class="label">${title}</span>
+ </button>`).join("");
+ $("widgetFlower").innerHTML=flowerSVG();
+ $("introLogo").innerHTML=flowerSVG();
+ $("dockMail").innerHTML=icon("letters");
+ $("dockAward").innerHTML=icon("achievements");
+ $("dockSettings").innerHTML=icon("settings");
+ $("dockLock").innerHTML=icon("lock");
+}
+buildHome();
+function clock(){
+ const d=new Date();
+ const time=d.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+ const date=d.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long"});
+ $("lockTime").textContent=time;
+ $("homeTime").textContent=time;
+ $("lockDate").textContent=date;
+ $("homeDate").textContent=date;
+ let h=d.getHours();
+ $("hello").textContent=h<5?"Доброй ночи, Тома":h<12?
+ "Доброе утро, Тома":h<18?"Привет, Тома":"Добрый вечер, Тома";
+}
+clock();setInterval(clock,15000);
+updateMoney();
+
+let page="intro",appId="",wallPreview=null;
+function showScreen(id){
+ ["intro","lock","home","app"].forEach(k=>$(k).hidden=k!==id);
+}
+function lockDevice(){
+ closeSheet();page="lock";appId="";
+ wallPreview=null;
+ showScreen("lock");
+}
+function unlock(){
+ if(page!=="lock")return;
+ goHome();
+}
+function goHome(){
+ closeSheet();page="home";appId="";
+ wallPreview=null;
+ showScreen("home");
+ updateMoney();clock();
+}
+let lockY=0;
+$("lock").addEventListener("pointerdown",e=>lockY=e.clientY);
+$("lock").addEventListener("pointerup",e=>{
+ if(lockY-e.clientY>40)unlock();
+});
+
+function intro(){
+ if(state.intro){lockDevice();return}
+ setTimeout(()=>{
+  $("introText").textContent="я кое-что для тебя сделал";
+  $("introText").style.animation="none";
+  void $("introText").offsetWidth;
+  $("introText").style.animation="";
+ },2200);
+ setTimeout(()=>{
+  $("introText").hidden=true;
+  $("introLoading").hidden=false;
+ },4600);
+ setTimeout(()=>{
+  state.intro=true;save();lockDevice();
+ },6800);
+}
+state.visits++;
+reward("visit",20);
+save();intro();
+
+/* Графика */
+const canvas=$("world");
+let ctx=canvas.getContext("2d");
+let W=0,H=0,DPR=1;
+function resize(){
+ W=innerWidth;H=innerHeight;
+ DPR=Math.min(devicePixelRatio||1,2);
+ canvas.width=Math.round(W*DPR);
+ canvas.height=Math.round(H*DPR);
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+resize();addEventListener("resize",resize);
+
+function gradient(a,b){
+ let g=ctx.createLinearGradient(0,0,0,H);
+ g.addColorStop(0,a);g.addColorStop(1,b);
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+}
+function circle(x,y,r,c){
+ ctx.beginPath();ctx.arc(x,y,Math.max(0,r),0,TAU);
+ ctx.fillStyle=c;ctx.fill();
+}
+function ellipse(x,y,rx,ry,c,angle=0){
+ ctx.beginPath();
+ ctx.ellipse(x,y,Math.max(0,rx),Math.max(0,ry),angle,0,TAU);
+ ctx.fillStyle=c;ctx.fill();
+}
+function line(x1,y1,x2,y2,c,w=1){
+ ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);
+ ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke();
+}
+function glow(x,y,r,c){
+ let g=ctx.createRadialGradient(x,y,0,x,y,r);
+ g.addColorStop(0,c);g.addColorStop(1,"#ffffff00");
+ circle(x,y,r,g);
+}
+const seeds=Array.from({length:150},()=>({
+ x:Math.random(),y:Math.random(),s:rand(.4,1.4),p:rand(0,TAU),
+ v:rand(.4,1.4)
+}));
+let pointer={x:-1000,y:-1000,time:0};
+let ripples=[],sparks=[];
+function ripple(x,y){
+ ripples.push({x,y,t:performance.now()});
+}
+function burst(x,y,color="#fff2cd"){
+ for(let i=0;i<15;i++)sparks.push({
+  x,y,vx:rand(-45,45),vy:rand(-90,-30),color,
+  t:performance.now(),size:rand(2,5)
+ });
+}
+function effects(){
+ let now=performance.now();
+ ripples=ripples.filter(r=>{
+  let a=(now-r.t)/1200;
+  if(a>1)return false;
+  ctx.globalAlpha=1-a;
+  ctx.strokeStyle="#ffffffcc";ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.ellipse(r.x,r.y,10+a*75,5+a*30,0,0,TAU);ctx.stroke();
+  ctx.globalAlpha=1;return true;
+ });
+ sparks=sparks.filter(s=>{
+  let a=(now-s.t)/1000;
+  if(a>1)return false;
+  ctx.globalAlpha=1-a;
+  circle(s.x+s.vx*a,s.y+s.vy*a+a*a*45,s.size,s.color);
+  ctx.globalAlpha=1;return true;
+ });
+}
+const flowers=[
+ {name:"Пион",color:"#e79bb3",n:13,price:0},
+ {name:"Тюльпан",color:"#f392a6",n:5,price:0},
+ {name:"Ромашка",color:"#fffdf3",n:13,price:0},
+ {name:"Лаванда",color:"#ac92d4",n:8,price:0},
+ {name:"Незабудка",color:"#96bce9",n:5,price:0},
+ {name:"Подсолнух",color:"#f3ca65",n:16,price:35},
+ {name:"Лилия",color:"#ffe7ef",n:6,price:45},
+ {name:"Гортензия",color:"#b2a4df",n:9,price:55},
+ {name:"Сакура",color:"#f2b1ca",n:5,price:65},
+ {name:"Ландыш",color:"#fffdf7",n:7,price:45},
+ {name:"Toma",color:"#eaa5dc",n:12,price:110}
+];
+function blossom(x,y,r,color,n=8,type=0){
+ ctx.save();ctx.translate(x,y);
+ let layers=type===0||type===10?3:1;
+ for(let j=0;j<layers;j++){
+  for(let i=0;i<n;i++){
+   ctx.save();
+   ctx.rotate(i*TAU/n+j*.21);
+   let s=r*(1-j*.21);
+   let g=ctx.createLinearGradient(0,-s,0,s*.1);
+   g.addColorStop(0,color);
+   g.addColorStop(1,type===5?"#e6a841":"#fff2ed");
+   ctx.fillStyle=g;
+   ctx.beginPath();
+   ctx.moveTo(0,0);
+   ctx.bezierCurveTo(-s*.54,-s*.32,-s*.46,-s*1.04,0,-s);
+   ctx.bezierCurveTo(s*.46,-s*1.04,s*.54,-s*.32,0,0);
+   ctx.fill();
+   ctx.restore();
+  }
+ }
+ circle(0,0,r*(type===5?.39:.22),type===5?"#956038":"#eac478");
+ for(let i=0;i<7;i++){
+  circle(Math.cos(i*TAU/7)*r*.14,Math.sin(i*TAU/7)*r*.14,r*.035,"#fff1b7");
+ }
+ ctx.restore();
+}
+function drawPlant(x,y,size,type,color,t,growth=1){
+ let f=flowers[type]||flowers[0];
+ let h=size*2.8*growth;
+ let sway=Math.sin(t*.8+x*.06)*size*.13;
+ let topX=x+sway,topY=y-h;
+ ctx.beginPath();ctx.moveTo(x,y);
+ ctx.quadraticCurveTo(x-sway,y-h*.5,topX,topY);
+ ctx.strokeStyle="#749b6d";ctx.lineWidth=Math.max(1,size*.11);ctx.stroke();
+ for(let s of [-1,1]){
+  ellipse(x+s*size*.35,y-h*(s===1?.43:.64),
+   size*.21*growth,size*.59*growth,"#86a97a",s*.87);
+ }
+ let r=size*growth;
+ if(type===3){
+  for(let i=0;i<8;i++){
+   ellipse(topX+(i%2?1:-1)*r*.17,topY+i*r*.18,r*.19,r*.31,color,i%2?.5:-.5);
+  }
+ }else if(type===1){
+  for(let i=-1;i<=1;i++){
+   ellipse(topX+i*r*.34,topY,r*.42,r*.78,color,i*.4);
+  }
+  ellipse(topX,topY+r*.18,r*.32,r*.63,"#f9bdc9");
+ }else if(type===7){
+  for(let i=0;i<9;i++){
+   let a=i*TAU/9;
+   blossom(topX+Math.cos(a)*r*.56,topY+Math.sin(a)*r*.5,r*.46,color,5,4);
+  }
+  blossom(topX,topY,r*.5,color,5,4);
+ }else if(type===9){
+  for(let i=0;i<5;i++){
+   ellipse(topX+r*.35,topY+i*r*.4,r*.3,r*.33,"#fffef4");
+  }
+ }else{
+  blossom(topX,topY,r,color,f.n,type);
+ }
+}
+function butterfly(x,y,s,t,color="#e6b4d8"){
+ ctx.save();ctx.translate(x,y);
+ ctx.rotate(Math.sin(t+x)*.25);
+ let flap=.35+Math.abs(Math.sin(t*4+x*.1))*.65;
+ for(let d of [-1,1]){
+  ellipse(d*s*.58*flap,-s*.24,s*.62*flap,s*.81,color,d*.44);
+  ellipse(d*s*.42*flap,s*.49,s*.38*flap,s*.5,"#fff3f8cc",d*.5);
+  ellipse(d*s*.56*flap,-s*.2,s*.2*flap,s*.42,"#ffffff66",d*.44);
+ }
+ ellipse(0,0,s*.09,s*.63,"#776079");
+ ctx.restore();
+}
+function clouds(t){
+ for(let i=0;i<5;i++){
+  let o=seeds[i],x=((o.x*W+t*6)%(W+180))-90;
+  let y=H*(.1+i*.08);
+  for(let k=0;k<5;k++){
+   ellipse(x+k*21,y-Math.sin(k*.8)*12,34,18,"#ffffff87");
+  }
+ }
+}
+function stars(t){
+ for(let i=0;i<100;i++){
+  let p=seeds[i];
+  ctx.globalAlpha=.5+.4*Math.sin(t+p.p);
+  circle(p.x*W,p.y*H*.87,p.s*1.22,"#fff5df");
+ }
+ ctx.globalAlpha=1;
+}
+function hills(t,night=false){
+ for(let j=0;j<3;j++){
+  ctx.beginPath();ctx.moveTo(0,H);
+  for(let x=0;x<=W+10;x+=10){
+   ctx.lineTo(x,H*(.56+j*.11)+Math.sin(x*.013+j*1.8)*30);
+  }
+  ctx.lineTo(W,H);ctx.closePath();
+  ctx.fillStyle=night?["#304664","#233f50","#193842"][j]:
+   ["#c4d8b3","#aac9a3","#95b78b"][j];
+  ctx.fill();
+ }
+}
+function jelly(x,y,r,t,color="#f1b6df"){
+ ctx.save();ctx.translate(x,y);
+ glow(0,0,r*2.3,"#f4c5ec55");
+ for(let i=-3;i<=3;i++){
+  ctx.beginPath();ctx.moveTo(i*r*.21,0);
+  ctx.bezierCurveTo(
+   i*r*.3+Math.sin(t+i)*r*.55,r*.8,
+   i*r*.3-Math.cos(t+i)*r*.5,r*1.7,
+   i*r*.27+Math.sin(t+i)*r*.4,r*(2.2+Math.cos(i)*.45));
+  ctx.strokeStyle=color+"99";
+  ctx.lineWidth=Math.max(1,r*.04);ctx.stroke();
+ }
+ ctx.beginPath();
+ ctx.moveTo(-r,0);
+ ctx.bezierCurveTo(-r,-r*1.35,r,-r*1.35,r,0);
+ ctx.quadraticCurveTo(0,r*.27,-r,0);
+ ctx.fillStyle=color+"bb";ctx.fill();
+ ellipse(-r*.25,-r*.67,r*.36,r*.12,"#ffffff75",-.35);
+ ctx.restore();
+}
+const wallNames=[
+ "Sakura","Butterflies","Ocean","Jellyfish",
+ "Peonies","Sunset","Fireflies","Cherry",
+ "Snow","Aurora","Dandelion","Toma"
+];
+function wall(id,t){
+ switch(id){
+ case 0:{
+  gradient("#f9e8ed","#e8d6ee");
+  glow(W*.72,H*.19,W*.7,"#fffdf6");
+  ctx.lineCap="round";
+  for(let b=0;b<3;b++){
+   let x0=b%2?W:0;
+   let dir=b%2?-1:1;
+   let y0=H*(.08+b*.34);
+   ctx.beginPath();ctx.moveTo(x0,y0);
+   ctx.quadraticCurveTo(x0+dir*W*.34,y0+60,x0+dir*W*.57,y0-15);
+   ctx.strokeStyle="#98707c80";ctx.lineWidth=4;ctx.stroke();
+   for(let i=0;i<10;i++){
+    let p=seeds[i+b*10];
+    blossom(x0+dir*(i*W*.059),y0+Math.sin(i*.34)*25+Math.sin(p.p)*24,
+     13+p.s*12,["#eaa9bf","#f1c0ce","#f4cddd"][i%3],5,8);
+   }
+  }
+  for(let i=0;i<45;i++){
+   let p=seeds[i];
+   let x=p.x*W+Math.sin(t*.7+p.p)*32;
+   let y=(p.y*H+t*15*p.v)%H;
+   if(Math.hypot(x-pointer.x,y-pointer.y)<80){
+    x+=Math.sign(x-pointer.x)*18;
+   }
+   ellipse(x,y,4*p.s,8*p.s,"#fff0f1bc",t+p.p);
+  }
+  break;
+ }
+ case 1:
+  gradient("#f4f4ff","#e7dff2");
+  glow(W*.2,H*.23,W*.8,"#fffdfa");
+  for(let i=0;i<18;i++){
+   let p=seeds[i];
+   let x=p.x*W+Math.sin(t*.45+p.p)*43;
+   let y=p.y*H+Math.cos(t*.53+p.p)*42;
+   if(i<4&&performance.now()-pointer.time<2400){
+    x=pointer.x+Math.sin(t*1.6+p.p)*52;
+    y=pointer.y+Math.cos(t*1.3+p.p)*53;
+   }
+   butterfly(x,y,11+p.s*12,t,["#8ea9de","#ccb4eb","#edbdd5"][i%3]);
+  }
+  break;
+ case 2:
+  gradient("#b7e2e8","#5197be");
+  waterLight(t);
+  for(let i=0;i<45;i++){
+   let p=seeds[i];
+   let y=H-((p.y*H+t*14*p.v)%H);
+   circle(p.x*W,y,p.s*4,"#ffffff36");
+  }
+  break;
+ case 3:
+  gradient("#192845","#294f79");
+  for(let i=0;i<9;i++){
+   let p=seeds[i];
+   jelly(p.x*W+Math.sin(t*.4+p.p)*20,
+   p.y*H+Math.cos(t*.45+p.p)*25,15+p.s*20,t+i,
+   ["#e9afe8","#bbceff","#f0afd5"][i%3]);
+  }
+  break;
+ case 4:
+  gradient("#fff4ef","#f5d6df");
+  for(let i=0;i<15;i++){
+   let p=seeds[i];
+   blossom(p.x*W,p.y*H,35+p.s*37+Math.sin(t+p.p)*3,
+   ["#e2a1b6","#ebb9c8","#f6cbd1"][i%3],13,0);
+  }
+  break;
+ case 5:{
+  let g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"#b3a5d6");g.addColorStop(.48,"#ffb3a9");
+  g.addColorStop(.6,"#ffdfac");g.addColorStop(1,"#b09ac7");
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  glow(W*.52,H*.48,135,"#fff0c9");
+  circle(W*.52,H*.48,48,"#fff2ce");
+  clouds(t);
+  ctx.fillStyle="#ac9cc466";ctx.fillRect(0,H*.55,W,H*.45);
+  for(let i=0;i<90;i++){
+   let p=seeds[i];
+   let y=H*(.55+p.y*.45);
+   line(p.x*W,y,p.x*W+p.s*30,y+Math.sin(t+p.p)*2,"#fff3d255",1.5);
+  }
+  break;
+ }
+ case 6:
+  gradient("#3e426a","#77678b");
+  stars(t);hills(t,true);
+  for(let i=0;i<56;i++){
+   let p=seeds[i];
+   let x=p.x*W+Math.sin(t*.54+p.p)*16;
+   let y=H*(.37+p.y*.62)+Math.cos(t*.77+p.p)*15;
+   glow(x,y,15*p.s,"#fdf4a997");
+   circle(x,y,1.5*p.s,"#fff9c0");
+  }
+  break;
+ case 7:
+  gradient("#fff4eb","#f5e0dd");
+  for(let i=0;i<24;i++){
+   let p=seeds[i],x=p.x*W,y=p.y*H;
+   let s=8+p.s*6;
+   line(x,y,x+s,y-s*2,"#8c9c6b",1.8);
+   line(x+s*1.5,y+3,x+s,y-s*2,"#8c9c6b",1.8);
+   ellipse(x+s*1.6,y-s*1.9,s*.7,s*.29,"#9aaa79",.4);
+   circle(x,y,s,"#ac4c63");circle(x+s*1.5,y+3,s,"#c76577");
+   circle(x-s*.28,y-s*.3,s*.2,"#ffe8ea88");
+  }
+  break;
+ case 8:
+  gradient("#7788a9","#d1dbe8");
+  hills(t,true);
+  for(let i=0;i<100;i++){
+   let p=seeds[i];
+   circle(p.x*W+Math.sin(t+p.p)*10,(p.y*H+t*25*p.v)%H,p.s*2.4,"#ffffffdb");
+  }
+  break;
+ case 9:
+  gradient("#122443","#3a4166");stars(t);
+  for(let k=0;k<4;k++){
+   ctx.beginPath();
+   for(let x=0;x<=W+5;x+=5){
+    let y=H*(.25+k*.1)+Math.sin(x*.013+t*.35+k)*53;
+    if(!x)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+   }
+   ctx.strokeStyle=["#94f0c94b","#8adfde4b","#b29aea4b","#92edcf4b"][k];
+   ctx.lineWidth=30;
+   ctx.stroke();
+  }
+  hills(t,true);
+  break;
+ case 10:
+  gradient("#b5d3d7","#f1ead6");
+  for(let j=0;j<4;j++){
+   let x=W*(.12+j*.26),y=H*(.33+seeds[j].y*.37);
+   line(x,H,x,y,"#7f9b76",2.3);
+   for(let i=0;i<27;i++){
+    let a=TAU*i/27;
+    let r=32+seeds[i].s*15;
+    let xx=x+Math.cos(a)*r,yy=y+Math.sin(a)*r;
+    line(x,y,xx,yy,"#fffef6a1",1);
+    circle(xx,yy,4,"#fffdf2c9");
+   }
+   circle(x,y,8,"#b4a67b");
+  }
+  for(let i=0;i<28;i++){
+   let p=seeds[i];
+   let x=(p.x*W+t*9*p.v)%W;
+   let y=p.y*H+Math.sin(t+p.p)*15;
+   line(x,y,x+5,y+11,"#fff",1);
+   circle(x,y,2.5,"#fff");
+  }
+  break;
+ case 11:
+  gradient("#f9eee9","#efd9e9");
+  for(let i=0;i<32;i++){
+   let p=seeds[i];
+   if(p.y>.34&&p.y<.66)continue;
+   blossom(p.x*W,p.y*H,10+p.s*13,"#eab1c4",6,8);
+  }
+  ctx.textAlign="center";
+  ctx.fillStyle="#b4768f";
+  ctx.font=`italic ${Math.min(W*.28,135)}px Georgia`;
+  ctx.fillText("Toma",W/2,H*.51);
+  ctx.fillStyle="#936d82";
+  ctx.font="12px Georgia";
+  ctx.fillText("by vlad.",W/2,H*.56);
+  break;
+ }
+}
+function waterLight(t){
+ for(let i=0;i<9;i++){
+  let x=W*i/8+Math.sin(t*.3+i)*20;
+  ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x+25,0);
+  ctx.lineTo(x+120,H);ctx.lineTo(x+50,H);ctx.closePath();
+  ctx.fillStyle="#ffffff0e";ctx.fill();
+ }
+ for(let i=0;i<10;i++){
+  ctx.beginPath();
+  for(let x=0;x<=W+5;x+=5){
+   let y=H*i/10+Math.sin(x*.03+t+i)*5;
+   if(x===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  }
+  ctx.strokeStyle="#ffffff21";ctx.lineWidth=1.1;ctx.stroke();
+ }
+}
+
+/* Сад */
+let pickedFlower=0,gardenTool="plant",gardenColor="";
+let gardenDrag=-1;
+function garden(t){
+ let night=state.gardenNight;
+ gradient(night?"#273958":"#b8dfed",night?"#8f80a2":"#f8f0d5");
+ if(night){
+  stars(t);glow(W*.73,H*.21,70,"#fff8c955");
+  circle(W*.73,H*.21,28,"#fff4d0");
+ }else{
+  glow(W*.75,H*.17,110,"#fff8cb");
+  circle(W*.75,H*.17,32,"#fff4cd");
+  clouds(t);
+ }
+ hills(t,night);
+ for(let i=0;i<80;i++){
+  let p=seeds[i],x=p.x*W,y=H*(.57+p.y*.42);
+  line(x,y,x+Math.sin(t+p.p)*3,y-p.s*13,night?"#78936c":"#7eab72",1.2);
+ }
+ for(let f of state.flowers){
+  let g=clamp((Date.now()-f.time)/950,0,1);
+  drawPlant(f.x*W,f.y*H,f.size,f.type,f.color,t,g);
+ }
+ if(state.gardenButterflies){
+  for(let i=0;i<6;i++){
+   let p=seeds[i];
+   butterfly(W*(.5+Math.sin(t*.22+p.p)*.42),
+   H*(.39+Math.cos(t*.3+i)*.19),11+p.s*5,t+i,
+   ["#f4b5d7","#b0acf3","#fdd7a6"][i%3]);
+  }
+ }
+ if(state.gardenWeather==="rain"){
+  ctx.fillStyle="#49658c22";ctx.fillRect(0,0,W,H);
+  for(let i=0;i<100;i++){
+   let p=seeds[i],x=p.x*W,y=(p.y*H+t*260*p.v)%H;
+   line(x,y,x-5,y+16,"#f3fbff99",1.3);
+  }
+ }
+ if(night){
+  for(let i=0;i<20;i++){
+   let p=seeds[i];
+   let x=p.x*W,y=H*(.43+p.y*.4)+Math.sin(t+p.p)*10;
+   glow(x,y,12,"#ffed9f99");circle(x,y,1.6,"#fff1b1");
+  }
+ }
+}
+function gardenControls(){
+ $("controls").innerHTML=`
+ <div class="row between">
+  <strong style="font-size:14px">${flowers[pickedFlower].name}</strong>
+  <small>${state.flowers.length}/65</small>
+ </div>
+ <div class="chips">
+ ${flowers.map((f,i)=>state.ownedFlowers.includes(i)?`
+ <button class="chip ${pickedFlower===i?"selected":""}" onclick="pickPlant(${i})">
+ <span style="color:${f.color};text-shadow:0 0 2px #896f80">✿</span> ${f.name}</button>`:"").join("")}
+ </div>
+ <div class="chips">
+ ${[["plant","Посадить"],["move","Пересадить"],["water","Полить"],["remove","Убрать"]].map(a=>`
+ <button class="chip ${gardenTool===a[0]?"selected":""}" onclick="gardenTool='${a[0]}';gardenControls()">${a[1]}</button>`).join("")}
+ </div>
+ <div class="row tools">
+ <button class="chip" onclick="gardenMenu()">Оформление</button>
+ <button class="chip" onclick="snapshot('Мой сад')">Сохранить</button>
+ <button class="chip" onclick="openApp('shop')">Магазин</button>
+ </div>`;
+}
+function pickPlant(i){
+ pickedFlower=i;gardenColor="";
+ gardenTool="plant";gardenControls();
+}
+function gardenMenu(){
+ sheet("Мой сад",`
+ <p>Цвет лепестков</p>
+ <input type="color" value="${gardenColor||flowers[pickedFlower].color}"
+ oninput="gardenColor=this.value">
+ <div class="section"><h3>Погода</h3></div>
+ <div class="row wrap">
+ <button class="chip" onclick="state.gardenWeather='sun';save();closeSheet()">Ясно</button>
+ <button class="chip" onclick="state.gardenWeather='rain';save();closeSheet()">Дождь</button>
+ <button class="chip" onclick="state.gardenNight=!state.gardenNight;save();closeSheet()">${state.gardenNight?"День":"Ночь"}</button>
+ </div>
+ <div class="section"><h3>Бабочки</h3></div>
+ <button class="chip" onclick="state.gardenButterflies=!state.gardenButterflies;save();closeSheet()">
+ ${state.gardenButterflies?"Скрыть":"Показать"}</button>
+ <div class="section"><h3>Управление</h3></div>
+ <button class="chip" onclick="if(confirm('Очистить сад?')){state.flowers=[];save();gardenControls();closeSheet()}">Очистить сад</button>`);
+}
+function nearestPlant(x,y){
+ let best=-1,distance=65;
+ state.flowers.forEach((f,i)=>{
+  let d=Math.min(Math.hypot(f.x*W-x,f.y*H-y),
+   Math.hypot(f.x*W-x,f.y*H-f.size*2.8-y));
+  if(d<distance){distance=d;best=i}
+ });
+ return best;
+}
+function gardenTap(x,y){
+ let i=nearestPlant(x,y);
+ if(gardenTool==="move"){
+  gardenDrag=i;return;
+ }
+ if(gardenTool==="remove"){
+  if(i>=0)state.flowers.splice(i,1);
+ }else if(gardenTool==="water"){
+  if(i>=0){
+   state.flowers[i].size=Math.min(42,state.flowers[i].size+2);
+   burst(x,y,"#d5f3ff");
+  }
+ }else{
+  if(state.flowers.length>=65){toast("В саду уже 65 цветов");return}
+  let f={
+   x:x/W,y:clamp(y/H+.05,.22,.91),
+   size:rand(17,29),type:pickedFlower,
+   color:gardenColor||flowers[pickedFlower].color,time:Date.now()
+  };
+  state.flowers.push(f);state.plants++;
+  reward("plants",5,10);
+  burst(x,y,"#fff1d5");checkAwards();
+ }
+ save();gardenControls();
+}
+
+/* Аквариум */
+const species=[
+ ["Рыбка Влад","#eda780","#fff1c8",0],
+ ["Золотая рыбка","#f7b14d","#ffcc7d",15],
+ ["Клоун","#ed8f54","#fff4e4",20],
+ ["Неон","#75cbe2","#ee8ba8",15],
+ ["Голубой хирург","#548ada","#f3db65",35],
+ ["Петушок","#bb85ce","#e59ebb",45],
+ ["Карп кои","#f5e8dc","#de8169",40],
+ ["Морской конёк","#f1c783","#f8dea7",50],
+ ["Скат","#7a9fc4","#a7c1d8",65],
+ ["Медуза","#e3b5eb","#f0cef3",55],
+ ["Аксолотль","#f0a8bc","#d77a9d",75],
+ ["Черепашка","#82b693","#658e73",60],
+ ["Креветка","#ec967f","#ffccab",20],
+ ["Акула","#789bbd","#d3e4ed",100]
+];
+let fishRuntime={},food=[];
+function fishPosition(f){
+ if(!fishRuntime[f.id]){
+  fishRuntime[f.id]={
+   x:rand(.15,.85),y:rand(.22,.68),
+   vx:choose([-1,1])*rand(.025,.052),
+   phase:rand(0,TAU),size:f.type===13?37:rand(21,29)
+  };
+ }
+ return fishRuntime[f.id];
+}
+function drawFish(x,y,s,type,t,dir){
+ let data=species[type]||species[1];
+ let c=data[1],b=data[2];
+ if(type===9){jelly(x,y,s*.76,t,c);return}
+ ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
+ if(type===11){
+  ellipse(0,0,s,s*.7,"#70987c");
+  ellipse(0,-2,s*.79,s*.58,"#a1bc89");
+  circle(s*.95,0,s*.32,c);
+  circle(s*1.05,-s*.08,s*.047,"#263e42");
+  for(let a of [-1,1]){
+   ellipse(-s*.4,a*s*.55,s*.43,s*.17,c,a*.5);
+  }
+ }else if(type===8){
+  ctx.beginPath();ctx.moveTo(s,0);
+  ctx.quadraticCurveTo(0,-s*1.15,-s*.9,0);
+  ctx.quadraticCurveTo(0,s*1.15,s,0);ctx.fillStyle=c;ctx.fill();
+  line(-s*.8,0,-s*2,Math.sin(t)*s*.4,c,2);
+  circle(s*.5,0,s*.07,"#263c53");
+ }else if(type===7){
+  ctx.lineWidth=s*.36;ctx.strokeStyle=c;
+  ctx.beginPath();ctx.moveTo(s*.28,-s*.6);
+  ctx.bezierCurveTo(-s,-s*.4,-s*.65,s,s*.2,s*.82);
+  ctx.stroke();circle(s*.2,-s*.68,s*.42,c);
+  ellipse(s*.7,-s*.58,s*.36,s*.11,c);
+  circle(s*.28,-s*.76,s*.06,"#59463d");
+ }else{
+  let tail=Math.sin(t*4)*s*.12;
+  ctx.beginPath();
+  ctx.moveTo(-s*.64,0);
+  ctx.lineTo(-s*1.45,-s*.64+tail);
+  ctx.quadraticCurveTo(-s*1.25,0,-s*1.45,s*.64+tail);
+  ctx.closePath();ctx.fillStyle=b;ctx.fill();
+  let g=ctx.createLinearGradient(0,-s*.55,0,s*.55);
+  g.addColorStop(0,c);g.addColorStop(1,b);
+  ellipse(0,0,s,s*(type===13?.4:.58),g);
+  if(type===13){
+   ctx.beginPath();ctx.moveTo(-s*.4,-s*.25);
+   ctx.lineTo(-s*.43,-s*.94);ctx.lineTo(s*.15,-s*.3);
+   ctx.fillStyle=c;ctx.fill();
+  }
+  if(type===2||type===6){
+   ellipse(-s*.25,0,s*.16,s*.53,b);
+   ellipse(s*.28,0,s*.12,s*.5,b);
+  }
+  if(type===10){
+   for(let j=-1;j<=1;j++){
+    ellipse(s*.2,-s*.54,s*.12,s*.42,b,j*.72);
+   }
+  }
+  if(type===3)line(-s*.65,0,s*.56,0,"#79e8ff",s*.12);
+  if(type===5){
+   ellipse(-s*.98,0,s*.62,s*.86,b,Math.sin(t)*.2);
+  }
+  if(type===12){
+   for(let j=-2;j<=2;j++)line(j*s*.23,s*.3,j*s*.23-s*.2,s*.77,b,1.5);
+  }
+  ellipse(-s*.12,s*.24,s*.34,s*.13,b,.45);
+  circle(s*.61,-s*.1,s*.105,"#293949");
+  circle(s*.64,-s*.135,s*.035,"#fff");
+  ellipse(s*.1,-s*.29,s*.35,s*.08,"#ffffff55",-.12);
+ }
+ ctx.restore();
+}
+function aquarium(t,dt){
+ let water=[
+  ["#90d6e1","#24658f"],["#9de1d9","#256f78"],
+  ["#445789","#172b50"],["#ccb6e8","#58699f"]
+ ][state.aquariumColor];
+ gradient(...water);waterLight(t);
+ for(let i=0;i<38;i++){
+  let p=seeds[i],x=p.x*W+Math.sin(t+p.p)*7;
+  let y=H-((p.y*H+t*19*p.v)%H);
+  ctx.beginPath();ctx.arc(x,y,p.s*4,0,TAU);
+  ctx.strokeStyle="#ffffff66";ctx.lineWidth=1.1;ctx.stroke();
+ }
+ for(let i=0;i<16;i++){
+  let x=seeds[i].x*W;
+  let h=H*(.14+seeds[i].y*.14);
+  ctx.beginPath();ctx.moveTo(x,H);
+  ctx.bezierCurveTo(x+14,H-h*.5,x-24,H-h*.7,x+Math.sin(t+i)*12,H-h);
+  ctx.strokeStyle=i%2?"#488f80aa":"#75ad94aa";ctx.lineWidth=5;ctx.stroke();
+ }
+ for(let i=0;i<60;i++){
+  let p=seeds[i];
+  ellipse(p.x*W,H*(.9+p.y*.1),p.s*17,p.s*8,
+   ["#d4c5ae","#9eacb0","#bec5b8"][i%3]);
+ }
+ if(state.decorations.includes(0)){
+  for(let k=0;k<3;k++){
+   let x=W*(.2+k*.3),y=H*.84;
+   for(let j=0;j<5;j++){
+    line(x,y,x+(j-2)*13,y-22-Math.cos(j)*13,"#eb9c9b",6);
+   }
+  }
+ }
+ if(state.decorations.includes(1)){
+  for(let k=0;k<4;k++){
+   let x=W*(.1+k*.25);circle(x,H*.79,9,"#fff7e9");
+   glow(x,H*.79,34,"#fff3c755");
+  }
+ }
+ if(state.decorations.includes(2)){
+  for(let k=0;k<12;k++){
+   circle(seeds[k].x*W,H*(.72+seeds[k].y*.16),4,"#ddd3fa");
+  }
+ }
+ food=food.filter(p=>{
+  p.y+=dt*19;
+  circle(p.x,p.y,3.2,"#f7c58a");
+  return p.y<H*.88&&performance.now()-p.time<8500;
+ });
+ for(let f of state.fish){
+  let a=fishPosition(f);
+  let target=food[0];
+  if(target){
+   let dx=target.x/W-a.x,dy=target.y/H-a.y;
+   a.x+=dx*dt*1.4;a.y+=dy*dt*1.4;
+   if(Math.abs(dx)>.01)a.vx=Math.abs(a.vx)*Math.sign(dx);
+   if(Math.hypot(dx*W,dy*H)<19)food.shift();
+  }else{
+   a.x+=a.vx*dt;
+   a.y+=Math.sin(t*.7+a.phase)*.011*dt;
+  }
+  if(a.x<.05){a.x=.05;a.vx=Math.abs(a.vx)}
+  if(a.x>.95){a.x=.95;a.vx=-Math.abs(a.vx)}
+  a.y=clamp(a.y,.17,.78);
+  let yy=a.y*H+Math.sin(t+a.phase)*7;
+  drawFish(a.x*W,yy,a.size,f.type,t+a.phase,a.vx>0?1:-1);
+ }
+}
+function aquariumControls(){
+ $("controls").innerHTML=`
+ <div class="row between">
+ <small>Обитателей: ${state.fish.length}</small>
+ <small>Коснитесь рыбки</small>
+ </div>
+ <div class="chips" style="margin-bottom:0">
+ <button class="chip" onclick="feedFish()">Кормить</button>
+ <button class="chip" onclick="fishList()">Рыбки</button>
+ <button class="chip" onclick="waterMenu()">Вода</button>
+ <button class="chip" onclick="openApp('shop')">Магазин</button>
+ <button class="chip" onclick="snapshot('Аквариум')">Сохранить</button>
+ </div>`;
+}
+function feedFish(x=W*.5,y=H*.34){
+ for(let i=0;i<8;i++){
+  food.push({x:x+rand(-32,32),y:y+rand(-12,12),time:performance.now()});
+ }
+ state.feedCount++;reward("feed",5,5);checkAwards();save();
+}
+function fishList(){
+ sheet("Обитатели",state.fish.map(f=>`
+ <button class="listrow" onclick="fishInfo(${f.id})">
+ <span style="background:${species[f.type][1]};width:23px;height:23px;border-radius:50%"></span>
+ <span class="flex">${escapeHTML(f.name)}<br><small>${species[f.type][0]}</small></span>
+ <span>›</span></button>`).join(""));
+}
+function fishInfo(id){
+ let f=state.fish.find(f=>f.id===id);if(!f)return;
+ sheet(f.name,`
+ <div class="center" style="padding:8px">
+ <canvas id="fishPreview" width="400" height="220" style="width:100%;height:auto;background:linear-gradient(#c0e6ef,#8cbed7);border-radius:24px"></canvas>
+ <p style="margin:16px 0">${species[f.type][0]}</p>
+ </div>
+ <div class="row">
+ <button class="chip flex" onclick="renameFish(${id})">Переименовать</button>
+ <button class="chip flex" onclick="sellFish(${id})">Продать</button>
+ </div>`);
+ const old=ctx;ctx=$("fishPreview").getContext("2d");
+ drawFish(200,104,73,f.type,0,1);ctx=old;
+}
+function renameFish(id){
+ let f=state.fish.find(f=>f.id===id);
+ if(!f)return;
+ if(id===1){toast("а влад тебя уже не устраивает?");return}
+ sheet("Новое имя",`
+ <input id="fishName" maxlength="24" value="${escapeHTML(f.name)}">
+ <button class="primary" style="margin-top:15px" onclick="saveFishName(${id})">Сохранить</button>`);
+}
+function saveFishName(id){
+ let f=state.fish.find(f=>f.id===id);
+ let s=$("fishName").value.trim();if(!s||!f)return;
+ f.name=s;save();closeSheet();
+}
+function sellFish(id){
+ if(id===1){
+  toast("том, ну ты серьёзно?");return;
+ }
+ let f=state.fish.find(f=>f.id===id);if(!f)return;
+ let price=Math.floor(species[f.type][3]/2);
+ if(!confirm("Продать за "+price+" жемчужин?"))return;
+ state.fish=state.fish.filter(f=>f.id!==id);
+ state.pearls+=price;
+ save();updateMoney();closeSheet();aquariumControls();
+}
+function waterMenu(){
+ sheet("Цвет воды",["Лагуна","Бирюза","Глубина","Лаванда"].map((s,i)=>`
+ <button class="listrow" onclick="state.aquariumColor=${i};save();closeSheet()">
+ ${s}<span class="end">${state.aquariumColor===i?"✓":""}</span></button>`).join(""));
+}
+
+/* Обои */
+function wallsPage(){
+ $("work").innerHTML=`
+ <div class="content">
+ <h1>Живые обои</h1>
+ <p class="muted" style="margin:7px 0 20px">Двенадцать коллекций</p>
+ <div class="grid">
+ ${wallNames.map((name,i)=>`
+ <button class="item" onclick="previewWall(${i})">
+ <div class="preview"><canvas id="wall${i}" width="180" height="235"></canvas></div>
+ <strong>${name}</strong>
+ <small>${state.wall===i?"Установлены":"Посмотреть"}</small>
+ </button>`).join("")}
+ </div></div>`;
+ requestAnimationFrame(()=>{
+  let old=ctx,ow=W,oh=H;
+  try{
+   wallNames.forEach((name,i)=>{
+    let c=$("wall"+i);if(!c)return;
+    ctx=c.getContext("2d");W=180;H=235;
+    wall(i,1);
+   });
+  }finally{ctx=old;W=ow;H=oh}
+ });
+}
+function previewWall(i){
+ wallPreview=i;
+ $("app").classList.add("scenic");
+ $("appTitle").textContent=wallNames[i];
+ $("work").innerHTML="";
+ $("controls").hidden=false;
+ $("controls").innerHTML=`
+ <div class="row between">
+ <button class="chip" onclick="previewWall(${(i+11)%12})">‹</button>
+ <strong>${wallNames[i]}</strong>
+ <button class="chip" onclick="previewWall(${(i+1)%12})">›</button>
+ </div>
+ <div class="chips" style="margin-top:10px">
+ <button class="chip" onclick="setWallpaper(${i},'both')">На оба экрана</button>
+ <button class="chip" onclick="setWallpaper(${i},'home')">Рабочий стол</button>
+ <button class="chip" onclick="setWallpaper(${i},'lock')">Блокировка</button>
+ </div>
+ <div class="row">
+ <button class="chip flex" onclick="openApp('walls')">Все обои</button>
+ <button class="chip flex" onclick="snapshot('${wallNames[i]}')">Сохранить</button>
+ </div>`;
+}
+function setWallpaper(i,dest){
+ if(dest!=="lock")state.wall=i;
+ if(dest!=="home")state.lockWall=i;
+ save();toast("Обои установлены");
+}
+
+/* Студия */
+let studio={
+ background:"#f6e4e8",color:"#dd93ad",tool:"flower",
+ text:"Toma",items:[],size:35
+};
+function drawStudio(){
+ ctx.fillStyle=studio.background;ctx.fillRect(0,0,W,H);
+ for(let item of studio.items){
+  let x=item.x*W,y=item.y*H,s=item.size;
+  if(item.tool==="flower")blossom(x,y,s,item.color,10,0);
+  if(item.tool==="butterfly")butterfly(x,y,s*.73,1.3,item.color);
+  if(item.tool==="bubble"){
+   ctx.beginPath();ctx.arc(x,y,s*.7,0,TAU);
+   ctx.strokeStyle="#ffffffbd";ctx.lineWidth=2;ctx.stroke();
+   circle(x-s*.22,y-s*.25,s*.12,"#ffffffbe");
+  }
+  if(item.tool==="star"){
+   ctx.save();ctx.translate(x,y);
+   for(let i=0;i<4;i++){
+    ctx.rotate(Math.PI/4);
+    ellipse(0,0,s*.095,s*.76,item.color);
+   }
+   ctx.restore();
+  }
+  if(item.tool==="text"){
+   ctx.textAlign="center";
+   ctx.fillStyle=item.color;
+   ctx.font=`italic ${s*1.4}px Georgia`;
+   ctx.fillText(item.text,x,y,W*.9);
+  }
+ }
+}
+function studioControls(){
+ $("controls").innerHTML=`
+ <div class="chips">
+ ${[["flower","Цветы"],["butterfly","Бабочки"],["bubble","Пузырьки"],["star","Звёзды"],["text","Текст"]].map(a=>`
+ <button class="chip ${studio.tool===a[0]?"selected":""}" onclick="studio.tool='${a[0]}';studioControls()">${a[1]}</button>`).join("")}
+ </div>
+ <div class="row">
+ <button class="chip" onclick="studioSetup()">Настроить</button>
+ <button class="chip" onclick="studio.items.pop()">Отменить</button>
+ <button class="chip" onclick="studio.items=[]">Очистить</button>
+ </div>
+ <button class="primary" style="margin-top:10px" onclick="snapshot('Студия')">Сохранить обои</button>`;
+}
+function studioSetup(){
+ sheet("Настройки студии",`
+ <p>Цвет фона</p>
+ <input type="color" value="${studio.background}" oninput="studio.background=this.value">
+ <p style="margin-top:12px">Цвет элементов</p>
+ <input type="color" value="${studio.color}" oninput="studio.color=this.value">
+ <p style="margin-top:12px">Размер</p>
+ <input type="range" min="12" max="95" value="${studio.size}" oninput="studio.size=Number(this.value)">
+ <p style="margin-top:12px">Надпись</p>
+ <input maxlength="40" value="${escapeHTML(studio.text)}" oninput="studio.text=this.value">
+ <button class="primary" style="margin-top:15px" onclick="closeSheet()">Готово</button>`);
+}
+
+/* Галерея IndexedDB */
+function dbOpen(){
+ return new Promise((resolve,reject)=>{
+  if(!window.indexedDB){reject();return}
+  let r=indexedDB.open("TomaGallery",1);
+  r.onupgradeneeded=()=>{
+   if(!r.result.objectStoreNames.contains("images")){
+    r.result.createObjectStore("images",{keyPath:"id"});
+   }
+  };
+  r.onsuccess=()=>resolve(r.result);
+  r.onerror=()=>reject(r.error);
+ });
+}
+async function galleryAction(action,data){
+ const db=await dbOpen();
+ return new Promise((resolve,reject)=>{
+  let tx=db.transaction("images",action==="getAll"?"readonly":"readwrite");
+  let store=tx.objectStore("images");
+  let r=action==="getAll"?store.getAll():store[action](data);
+  tx.oncomplete=()=>{resolve(r.result);db.close()};
+  tx.onerror=()=>{reject(tx.error);db.close()};
+  tx.onabort=()=>{reject(tx.error);db.close()};
+ });
+}
+async function snapshot(title){
+ let image=canvas.toDataURL("image/jpeg",.94);
+ let entry={id:Date.now(),image,title};
+ try{
+  await galleryAction("put",entry);
+  state.created++;reward("create",15,4);
+  save();checkAwards();toast("Сохранено в галерею");
+ }catch(e){
+  sheet("Сохранить изображение",`
+  <img src="${image}" style="width:100%;border-radius:18px">
+  <p>Удерживайте картинку, чтобы сохранить её на телефон.</p>`);
+ }
+}
+let galleryCache=[];
+async function galleryPage(){
+ $("work").innerHTML='<div class="content"><p>Загрузка…</p></div>';
+ try{galleryCache=await galleryAction("getAll")}catch(e){galleryCache=[]}
+ if(appId!=="gallery")return;
+ galleryCache.sort((a,b)=>b.id-a.id);
+ $("work").innerHTML=`
+ <div class="content">
+ <h1>Галерея</h1>
+ <p class="muted" style="margin:7px 0 20px">Ваши сохранённые изображения</p>
+ <div class="grid">
+ ${galleryCache.map((g,i)=>`
+ <button class="item" onclick="showPhoto(${i})">
+ <img class="galleryimg" src="${g.image}" alt="">
+ <strong>${escapeHTML(g.title)}</strong>
+ <small>${new Date(g.id).toLocaleDateString("ru-RU")}</small>
+ </button>`).join("")}
+ </div>
+ ${galleryCache.length?"":`
+ <div class="panel center" style="margin-top:30px">
+ <div style="width:110px;margin:10px auto">${icon("gallery")}</div>
+ <h3>Пока нет изображений</h3>
+ <p class="muted">Сохраните свой сад, аквариум или обои.</p>
+ <button class="primary" style="margin-top:20px" onclick="openApp('studio')">Открыть студию</button>
+ </div>`}
+ </div>`;
+}
+function showPhoto(i){
+ let g=galleryCache[i];
+ sheet(g.title,`
+ <img src="${g.image}" style="width:100%;max-height:58vh;object-fit:contain;border-radius:12px">
+ <p class="muted" style="margin:12px 0">На iPhone удерживайте изображение для сохранения в Фото.</p>
+ <div class="row">
+ <a class="chip flex center" style="text-decoration:none;color:inherit" href="${g.image}" download="TomaOS.jpg">Скачать</a>
+ <button class="chip" onclick="deletePhoto(${i})">Удалить</button>
+ </div>`);
+}
+async function deletePhoto(i){
+ if(!confirm("Удалить изображение?"))return;
+ try{
+  await galleryAction("delete",galleryCache[i].id);
+  closeSheet();galleryPage();
+ }catch(e){toast("Не удалось удалить")}
+}
+
+/* Письма */
+const letters=[
+ {
+ title:"зачем это всё",
+ color:"#efd2d9",
+ text:`Знаешь, томик, я не особо умею красиво говорить, поэтому решил просто сделать для тебя такую штуку.
+
+Если честно, даже не знаю, насколько сильно тебе это понравится, но меня правда радует сама мысль, что я стараюсь не зря.
+
+Хотелось сделать что-то именно для тебя, просто так, без какого-то повода, чтобы хоть капельку улучшить тебе настроение. Даже если ты посмотришь это один раз и забудешь, я всё равно рад, что заморочился 🫰🏻`
+ },
+ {
+ title:"если грустно",
+ color:"#ddd7ee",
+ text:`Блин, томик, я не знаю, что именно сейчас произошло, но клянусь, мне всегда максимально неприятно, когда у тебя плохое настроение.
+
+Очень хочется, чтобы в твоей жизни было побольше моментов, когда ты реально счастлива и в каждом твоём гс слышен смех.
+
+Надеюсь, ты помнишь, что как бы всё ни складывалось, ты всегда можешь мне написать. Я всегда сделаю всё, чтобы поддержать тебя и быть рядом, когда это реально нужно.`
+ },
+ {
+ title:"если честно",
+ color:"#dce6cf",
+ text:`Да даже если сказать честно, для меня правда много значит, что я стал для тебя самым близким человеком.
+
+Я реально стараюсь сделать всё, чтобы не подвести тебя и не разочаровать, как это бывало с другими людьми.
+
+Хочется, чтобы ты всегда знала, что на меня можно положиться без лишних сомнений. Я очень ценю то, как мы общаемся, и просто рад быть для тебя нормальной опорой.`
+ },
+ {
+ title:"просто так",
+ color:"#f2decb",
+ text:`Томочка, мне с тобой правда очень спокойно и хорошо, как мало с кем.
+
+С тобой не нужно ничего придумывать или как-то подстраиваться, всё всегда легко и по-настоящему.
+
+Мне очень приятно видеть, когда ты улыбаешься и у тебя всё получается — как-то сразу самому настроение поднимается.
+
+В общем, я просто хотел лишний раз напомнить, что очень рад, что ты есть в моей жизни, и правда ценю всё наше общение.`
+ },
+ {
+ title:"если не спится",
+ color:"#ceddef",
+ text:`Томик, если ты читаешь это ночью, то давай уже постепенно откладывай телефон и ложись спать.
+
+Если в голове опять куча мыслей, оставь их на завтра — утром всё почти всегда кажется проще.
+
+Надеюсь, завтрашний день будет для тебя хорошим.
+
+Ладно, спокойной ночи тебе, томик, и сладких снов.`
+ }
+];
+function lettersPage(){
+ $("work").innerHTML=`
+ <div class="content">
+ <div class="overline">от влада</div>
+ <h1 class="serif" style="font-weight:400;margin:8px 0">Для Томы</h1>
+ <p class="muted" style="margin-bottom:23px">${state.read.length} из ${letters.length} прочитано</p>
+ <div class="grid">
+ ${letters.map((l,i)=>`
+ <button class="item" onclick="readLetter(${i})">
+ <div class="envelope" style="--env:${l.color}">
+ <span class="seal">✿</span>
+ </div>
+ <strong>${l.title}</strong>
+ <small>${state.read.includes(i)?"прочитано":"новое письмо"}</small>
+ </button>`).join("")}
+ </div>
+ </div>`;
+}
+function readLetter(i){
+ if(!state.read.includes(i))state.read.push(i);
+ save();lettersPage();
+ sheet(letters[i].title,`
+ <div class="letter"><div class="flourish">❀</div>${letters[i].text}
+ <div style="text-align:right;margin-top:16px;font-style:italic">влад.</div>
+ <div class="flourish">✧</div></div>
+ <button class="primary" style="margin-top:18px" onclick="closeSheet()">Закрыть</button>`);
+}
+
+/* Магазин */
+let shopTab="flowers";
+function shopPage(){
+ let body="";
+ if(shopTab==="flowers"){
+  body=flowers.map((f,i)=>`
+  <div class="item">
+   <div style="width:85px;margin:0 auto">${flowerSVG(f.color)}</div>
+   <strong>${f.name}</strong>
+   <button class="chip" style="width:100%" ${state.ownedFlowers.includes(i)?"disabled":""}
+   onclick="buyFlower(${i})">${state.ownedFlowers.includes(i)?"Открыто":"◉ "+f.price}</button>
+  </div>`).join("");
+ }
+ if(shopTab==="fish"){
+  body=species.slice(1).map((f,j)=>`
+  <div class="item">
+   <canvas id="shopFish${j+1}" width="260" height="150" style="width:100%;border-radius:14px;background:#b9dce8"></canvas>
+   <strong>${f[0]}</strong>
+   <button class="chip" style="width:100%" onclick="buyFish(${j+1})">◉ ${f[3]}</button>
+  </div>`).join("");
+ }
+ if(shopTab==="decor"){
+  body=["Кораллы","Жемчужины","Кристаллы"].map((s,i)=>`
+  <div class="item">
+  <div style="font-size:40px;padding:15px;text-align:center;color:${["#e29c99","#cbb480","#aa92d1"][i]}">${["❋","◉","✧"][i]}</div>
+  <strong>${s}</strong>
+  <button class="chip" ${state.decorations.includes(i)?"disabled":""} onclick="buyDecor(${i})">
+  ${state.decorations.includes(i)?"Установлено":"◉ "+(25+i*15)}
+  </button></div>`).join("");
+ }
+ $("work").innerHTML=`
+ <div class="content">
+ <h1>Магазин</h1>
+ <p class="muted" style="margin:8px 0 15px">Ежедневно +20 жемчужин</p>
+ <div class="chips">
+ ${[["flowers","Цветы"],["fish","Рыбки"],["decor","Декорации"]].map(a=>`
+ <button class="chip ${shopTab===a[0]?"selected":""}" onclick="shopTab='${a[0]}';shopPage()">${a[1]}</button>`).join("")}
+ </div>
+ <div class="grid">${body}</div>
+ <div class="panel" style="margin-top:20px">
+ <h3>Как получать жемчужины</h3>
+ <p class="muted" style="margin-top:10px">
+ Посадка цветов — 5<br>
+ Кормление рыбок — 5<br>
+ Сохранение изображений — 15<br>
+ Новое достижение — 30<br>
+ Ежедневное посещение — 20
+ </p>
+ <p class="muted">Для повторяющихся действий действует дневной лимит.</p>
+ </div>
+ </div>`;
+ if(shopTab==="fish"){
+  const old=ctx;
+  try{
+   for(let i=1;i<species.length;i++){
+    let c=$("shopFish"+i);
+    if(c){ctx=c.getContext("2d");drawFish(133,70,42,i,1,1)}
+   }
+  }finally{ctx=old}
+ }
+}
+function pay(price){
+ if(state.pearls<price){toast("Недостаточно жемчужин");return false}
+ state.pearls-=price;return true;
+}
+function purchaseDone(){
+ save();updateMoney();shopPage();checkAwards();toast("Покупка сохранена");
+}
+function buyFlower(i){
+ if(state.ownedFlowers.includes(i)||!pay(flowers[i].price))return;
+ state.ownedFlowers.push(i);purchaseDone();
+}
+function buyFish(i){
+ if(state.fish.length>=20){toast("В аквариуме уже 20 обитателей");return}
+ if(!pay(species[i][3]))return;
+ state.fish.push({id:Date.now(),type:i,name:species[i][0]});
+ if(!state.ownedFish.includes(i))state.ownedFish.push(i);
+ purchaseDone();
+}
+function buyDecor(i){
+ if(state.decorations.includes(i)||!pay(25+i*15))return;
+ state.decorations.push(i);purchaseDone();
+}
+
+/* Достижения */
+const awardData=[
+ ["Первый цветок","Посадить один цветок",()=>state.plants>=1],
+ ["Цветущий сад","Посадить 25 цветов",()=>state.plants>=25],
+ ["Ботаническая коллекция","Посадить 100 цветов",()=>state.plants>=100],
+ ["Подводный мир","Завести 7 обитателей",()=>state.fish.length>=7],
+ ["Большой аквариум","Завести 12 обитателей",()=>state.fish.length>=12],
+ ["Забота","Покормить рыбок 10 раз",()=>state.feedCount>=10],
+ ["Автор","Сохранить первую композицию",()=>state.created>=1],
+ ["Коллекционер","Сохранить 10 изображений",()=>state.created>=10],
+ ["Флорист","Открыть все цветы",()=>state.ownedFlowers.length>=flowers.length],
+ ["Постоянство","Открыть TomaOS 10 раз",()=>state.visits>=10]
+];
+function checkAwards(){
+ let found=[];
+ awardData.forEach((a,i)=>{
+  if(a[2]()&&!state.awards.includes(i)){
+   state.awards.push(i);state.pearls+=30;found.push(a[0]);
+  }
+ });
+ if(found.length){
+  save();updateMoney();
+  toast(found[0]+" · +30 ◉");
+ }
+}
+function achievementsPage(){
+ checkAwards();
+ $("work").innerHTML=`
+ <div class="content">
+ <h1>Достижения</h1>
+ <p class="muted" style="margin:8px 0 20px">${state.awards.length} из ${awardData.length}</p>
+ ${awardData.map((a,i)=>`
+ <div class="listrow">
+ <div class="smallIcon" style="opacity:${state.awards.includes(i)?1:.3}">${icon("achievements")}</div>
+ <div class="flex"><h3>${a[0]}</h3><small>${a[1]}</small></div>
+ <span>${state.awards.includes(i)?"✓":"◉ 30"}</span>
+ </div>`).join("")}
+ </div>`;
+}
+
+/* Музыкальный проигрыватель */
+const tracks=[
+ ["Пианино","Мягкая инструментальная мелодия"],
+ ["Дождь","Ровный шум дождя"],
+ ["Океан","Медленные волны"],
+ ["Вечер","Спокойные аккорды"],
+ ["Под водой","Приглушённый водный шум"]
+];
+let audio=null,master=null,audioNodes=[],musicTimer=null;
+let track=0,playing=false;
+function musicPage(){
+ $("work").innerHTML=`
+ <div class="content center">
+ <div class="record ${playing?"playing":""}" id="record"></div>
+ <h2>${tracks[track][0]}</h2>
+ <p class="muted" style="margin-top:7px">${tracks[track][1]}</p>
+ <div class="row" style="justify-content:center;gap:28px;margin:25px 0">
+ <button class="round" onclick="changeTrack(-1)">‹</button>
+ <button class="round" style="width:65px;height:65px;background:var(--accent);color:white" onclick="toggleMusic()">${playing?"Ⅱ":"▶"}</button>
+ <button class="round" onclick="changeTrack(1)">›</button>
+ </div>
+ <input type="range" min="0" max=".7" step=".01" value="${state.volume}" oninput="setVolume(this.value)" aria-label="Громкость">
+ <div class="section"><h3>Коллекция</h3></div>
+ ${tracks.map((a,i)=>`
+ <button class="listrow" onclick="selectTrack(${i})">
+ ${a[0]}<span class="end">${playing&&i===track?"Ⅱ":"▶"}</span></button>`).join("")}
+ </div>`;
+}
+function setVolume(v){
+ state.volume=Number(v);
+ if(master)master.gain.value=state.volume;
+ save();
+}
+function stopAudio(){
+ clearInterval(musicTimer);
+ audioNodes.forEach(n=>{
+  try{n.stop()}catch(e){}
+  try{n.disconnect()}catch(e){}
+ });
+ audioNodes=[];playing=false;
+}
+async function startAudio(){
+ stopAudio();
+ try{
+  if(!audio){
+   let AC=window.AudioContext||window.webkitAudioContext;
+   audio=new AC();master=audio.createGain();
+   master.connect(audio.destination);
+  }
+  await audio.resume();
+  master.gain.value=state.volume;
+  if(track===0||track===3){
+   let melody=track===0?
+    [261.63,329.63,392,493.88,440,392,329.63,293.66,261.63,392,523.25,493.88]:
+    [220,277.18,329.63,415.30,369.99,329.63,277.18,246.94];
+   let step=0;
+   function note(){
+    let now=audio.currentTime;
+    let freq=melody[step++%melody.length];
+    for(let h of [1,2]){
+     let osc=audio.createOscillator(),gain=audio.createGain();
+     osc.type="sine";osc.frequency.value=freq*h;
+     gain.gain.setValueAtTime(.0001,now);
+     gain.gain.exponentialRampToValueAtTime(.13/h,now+.045);
+     gain.gain.exponentialRampToValueAtTime(.0001,now+2.3);
+     osc.connect(gain);gain.connect(master);
+     osc.start(now);osc.stop(now+2.4);
+     audioNodes.push(osc);
+     osc.onended=()=>{audioNodes=audioNodes.filter(n=>n!==osc);gain.disconnect()};
+    }
+   }
+   note();musicTimer=setInterval(note,track===0?730:1150);
+  }else{
+   let sr=audio.sampleRate;
+   let buffer=audio.createBuffer(1,sr*4,sr);
+   let data=buffer.getChannelData(0);
+   for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+   let source=audio.createBufferSource();
+   source.buffer=buffer;source.loop=true;
+   let filter=audio.createBiquadFilter();
+   filter.type="lowpass";
+   filter.frequency.value=track===1?3700:track===2?650:240;
+   let gain=audio.createGain();gain.gain.value=.23;
+   source.connect(filter);filter.connect(gain);gain.connect(master);
+   source.start();audioNodes.push(source,gain,filter);
+   if(track!==1){
+    let lfo=audio.createOscillator(),lg=audio.createGain();
+    lfo.frequency.value=track===2?.12:.23;
+    lg.gain.value=.15;lfo.connect(lg);lg.connect(gain.gain);
+    lfo.start();audioNodes.push(lfo,lg);
+   }
+  }
+  playing=true;
+ }catch(e){toast("Браузер не разрешил воспроизведение")}
+ if(appId==="music")musicPage();
+}
+function toggleMusic(){
+ if(playing){stopAudio();musicPage()}else startAudio();
+}
+function selectTrack(i){track=i;startAudio()}
+function changeTrack(d){selectTrack((track+d+tracks.length)%tracks.length)}
+
+/* Настройки */
+function settingsPage(){
+ $("work").innerHTML=`
+ <div class="content">
+ <h1>Настройки</h1>
+ <div class="section"><h3>Оформление</h3></div>
+ <div class="panel">
+ <div class="row wrap">
+ ${themes.map((t,i)=>`
+ <button aria-label="${t[0]}" class="swatch ${state.theme===i?"active":""}"
+ style="background:${t[2]}" onclick="state.theme=${i};applyTheme();save();settingsPage()"></button>`).join("")}
+ </div>
+ <p style="margin-top:15px">${themes[state.theme][0]}</p>
+ </div>
+ <div class="panel">
+ <h3>Режим интерфейса</h3>
+ <div class="chips" style="margin-top:12px">
+ ${[["light","Светлый"],["dark","Тёмный"],["auto","Авто"]].map(a=>`
+ <button class="chip ${state.dark===a[0]?"selected":""}" onclick="state.dark='${a[0]}';if(state.theme===5)state.theme=0;save();applyTheme();settingsPage()">${a[1]}</button>`).join("")}
+ </div>
+ </div>
+ <button class="listrow" onclick="state.motion=!state.motion;save();settingsPage()">
+ Анимации обоев<span class="end">${state.motion?"Вкл":"Выкл"}</span>
+ </button>
+ <button class="listrow" onclick="openApp('walls')">Обои<span class="end">›</span></button>
+ <button class="listrow" onclick="openApp('achievements')">Достижения<span class="end">›</span></button>
+ <button class="listrow" onclick="lockDevice()">Заблокировать<span class="end">›</span></button>
+ <div class="section"><h3>О системе</h3></div>
+ <div class="panel center">
+ <div style="width:90px;margin:auto">${flowerSVG()}</div>
+ <h2>TomaOS</h2><small>1.0</small>
+ <div class="row between" style="margin-top:25px"><p>Владелец</p><p>Тома</p></div>
+ <div class="row between" style="margin-top:10px"><p>Разработчик</p><p>Влад</p></div>
+ <div class="overline" style="margin:27px 0 7px">made for toma.</div>
+ </div>
+ <p class="muted center">Прогресс сохраняется в этом браузере.</p>
+ </div>`;
+}
+
+/* Навигация */
+function openApp(id){
+ closeSheet();page="app";appId=id;wallPreview=null;
+ showScreen("app");
+ $("work").innerHTML="";
+ $("controls").innerHTML="";
+ $("work").scrollTop=0;
+ let scenic=["garden","aquarium","studio"].includes(id);
+ $("app").classList.toggle("scenic",scenic);
+ $("controls").hidden=!scenic;
+ $("appTitle").textContent={
+ garden:"Мой сад",aquarium:"Аквариум",walls:"Обои",
+ gallery:"Галерея",studio:"Студия",music:"Музыка",
+ letters:"Письма",shop:"Магазин",settings:"Настройки",
+ achievements:"Достижения"
+ }[id];
+ updateMoney();
+ switch(id){
+ case "garden":
+  gardenControls();
+  if(!state.flowers.length)$("work").innerHTML='<div class="hint">Коснитесь поля, чтобы посадить цветок</div>';
+  break;
+ case "aquarium":aquariumControls();break;
+ case "walls":wallsPage();break;
+ case "studio":
+  studioControls();
+  $("work").innerHTML='<div class="hint">Коснитесь экрана, чтобы добавить элемент</div>';
+  break;
+ case "gallery":galleryPage();break;
+ case "music":musicPage();break;
+ case "letters":lettersPage();break;
+ case "shop":shopPage();break;
+ case "settings":settingsPage();break;
+ case "achievements":achievementsPage();break;
+ }
+}
+$("work").addEventListener("pointerdown",e=>{
+ if(!$("app").classList.contains("scenic"))return;
+ let x=e.clientX,y=e.clientY;
+ pointer={x,y,time:performance.now()};
+ let hint=$("work").querySelector(".hint");
+ if(hint)hint.remove();
+ if(appId==="garden"){
+  gardenTap(x,y);
+  try{$("work").setPointerCapture(e.pointerId)}catch(e){}
+ }else if(appId==="aquarium"){
+  let caught=null;
+  for(let f of state.fish){
+   let a=fishPosition(f);
+   if(Math.hypot(a.x*W-x,a.y*H-y)<42){caught=f;break}
+  }
+  if(caught)fishInfo(caught.id);
+  else ripple(x,y);
+ }else if(appId==="studio"){
+  if(studio.items.length>=250){toast("Достигнут лимит элементов");return}
+  studio.items.push({
+   x:x/W,y:y/H,size:studio.size,tool:studio.tool,
+   color:studio.color,text:studio.text
+  });
+ }else if(appId==="walls"){
+  ripple(x,y);burst(x,y,"#fff8ef");
+ }
+});
+$("work").addEventListener("pointermove",e=>{
+ pointer={x:e.clientX,y:e.clientY,time:performance.now()};
+ if(appId==="garden"&&gardenDrag>=0){
+  let f=state.flowers[gardenDrag];if(!f)return;
+  f.x=clamp(e.clientX/W,.04,.96);
+  f.y=clamp(e.clientY/H+.05,.2,.9);
+ }
+});
+function finishDrag(){
+ if(gardenDrag>=0){gardenDrag=-1;save()}
+}
+$("work").addEventListener("pointerup",finishDrag);
+$("work").addEventListener("pointercancel",finishDrag);
+document.addEventListener("pointermove",e=>{
+ if(page==="home"||page==="lock"){
+  pointer={x:e.clientX,y:e.clientY,time:performance.now()};
+ }
+},{passive:true});
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){
+  if(!$("overlay").hidden)closeSheet();
+  else if(page==="app")goHome();
+ }
+});
+document.addEventListener("visibilitychange",()=>{
+ if(document.hidden)save();
+ else{clock();applyTheme();reward("visit",20)}
+});
+
+/* Отрисовка */
+let lastFrame=0;
+function frame(ms){
+ requestAnimationFrame(frame);
+ if(document.hidden||ms-lastFrame<31)return;
+ let dt=Math.min((ms-lastFrame)/1000,.07);lastFrame=ms;
+ if(page==="intro")return;
+ if(page==="app"&&!$("app").classList.contains("scenic"))return;
+ let t=ms/1000;
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ ctx.globalAlpha=1;
+ ctx.clearRect(0,0,W,H);
+ if(page==="app"){
+  if(appId==="garden")garden(t);
+  else if(appId==="aquarium")aquarium(t,dt);
+  else if(appId==="studio")drawStudio();
+  else if(wallPreview!==null)wall(wallPreview,state.motion?t:0);
+ }else{
+  wall(page==="lock"?state.lockWall:state.wall,state.motion?t:0);
+ }
+ effects();
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
